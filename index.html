@@ -1,34 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Service status for EVStamp.">
-<title>EVStamp Status</title>
-<style>
-:root{color-scheme:light dark;font:16px/1.55 system-ui}
-body{margin:0 auto;max-width:42rem;padding:3rem 1.25rem}
-h1{font-size:2.4rem;line-height:1.1}
-li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid GrayText;padding:.85rem 0}
-ul{list-style:none;padding:0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Service availability and incident updates for EVStamp.">
+  <meta name="theme-color" content="#10201a">
+  <link rel="icon" type="image/svg+xml" href="./evstamp-seal-light.svg">
+  <link rel="stylesheet" href="./status.css">
+  <title>Service Status · EVStamp</title>
 </head>
 <body>
-<main>
-<h1>EVStamp Status</h1>
-<p>Live monitoring is not connected yet. The availability of these services has not been verified.</p>
-<section aria-labelledby="components">
-<h2 id="components">Services</h2>
-<ul>
-<li><strong>Public certificate verification</strong><span>Unknown</span></li>
-<li><strong>EVStamp API</strong><span>Unknown</span></li>
-<li><strong>Tesla Fleet API</strong><span>Unknown</span></li>
-</ul>
-</section>
-<section aria-labelledby="incidents">
-<h2 id="incidents">Incident updates</h2>
-<p>No incident updates have been published on this page.</p>
-</section>
-</main>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="https://evstamp.com/" aria-label="EVStamp home">
+        <img src="./evstamp-logo-dark.svg" width="162" height="52" alt="EVStamp">
+      </a>
+      <span class="page-label">Status</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">EVStamp service availability</p>
+      <h1 id="title">Service status</h1>
+      <div class="notice">
+        <img src="./data-unavailable.svg" width="24" height="24" alt="">
+        <div>
+          <h2>Live monitoring isn’t connected yet</h2>
+          <p>Current availability is unknown. This does not indicate an outage.</p>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="services">
+      <div class="panel-title"><h2 id="services">Services</h2></div>
+      <ul>
+        <li><div><strong>Public certificate verification</strong><p>Open and verify shared EVStamp certificates.</p></div><span class="badge">Unknown</span></li>
+        <li><div><strong>EVStamp API</strong><p>Core services for the EVStamp app and integrations.</p></div><span class="badge">Unknown</span></li>
+        <li><div><strong>Tesla Fleet API</strong><p>External dependency for connected Tesla vehicle data.</p></div><span class="badge">Unknown</span></li>
+      </ul>
+    </section>
+    <section class="panel incidents" aria-labelledby="incidents">
+      <div class="panel-title"><h2 id="incidents">Incident updates</h2></div>
+      <p>No incident updates have been published on this page.</p>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>EVStamp Status</span><a href="https://evstamp.com/">Visit EVStamp</a></footer>
 </body>
 </html>

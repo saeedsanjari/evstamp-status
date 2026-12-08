@@ -1,0 +1,51 @@
+/* EVStamp Design System 1.3: colors, type, spacing, and panel radius. */
+:root {
+  color-scheme: light dark;
+  --canvas:#f4f7f4; --surface:#fff; --subtle:#edf3ee; --ink:#142721;
+  --muted:#4a6259; --line:#d2ded5; --action:#19583f; --focus:#165bb1;
+  --wash:#dce8d9;
+  font: 100%/1.55 "Noto Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas:#10201a; --surface:#192e25; --subtle:#223b31; --ink:#eef6ef;
+    --muted:#bdd0c4; --line:#3f5b4e; --action:#bce2c3; --focus:#a3cfff;
+    --wash:#26473a;
+  }
+}
+*, *::before, *::after { box-sizing:border-box; }
+body {
+  margin:0; color:var(--ink); background:var(--canvas);
+  background-image:linear-gradient(151deg,var(--wash),transparent 35rem);
+  background-repeat:no-repeat;
+}
+.wrap { width:min(calc(100% - 2rem), 50rem); margin-inline:auto; }
+.masthead { background:#10201a; color:#eef6ef; border-bottom:1px solid #3f5b4e; }
+.bar { display:flex; min-height:5rem; justify-content:space-between; align-items:center; gap:.75rem; }
+.brand { display:block; padding:.5rem; margin-inline-start:-.5rem; }
+.brand img { display:block; width:clamp(7.5rem,22vw,10.125rem); height:auto; }
+.page-label { font-size:.875rem; color:#bdd0c4; border-inline-start:1px solid #3f5b4e; padding-inline-start:1rem; }
+.intro { padding-block:clamp(2rem,6vw,3rem) 1.5rem; }
+.eyebrow { margin:0 0 .5rem; color:var(--action); font-size:.875rem; font-weight:700; }
+h1, h2, p { margin:0; }
+h1 { font-size:clamp(2.25rem,6vw,3.375rem); line-height:1.12; letter-spacing:-.045em; }
+h2 { font-size:1.125rem; line-height:1.35; }
+.notice { display:flex; align-items:flex-start; gap:.75rem; margin-top:1.5rem; padding:1rem; border:1px solid var(--line); border-radius:12px; background:var(--subtle); }
+.notice img { flex:none; }
+@media (prefers-color-scheme:dark) { .notice img { filter:invert(1); } }
+.notice h2 { font-size:1rem; }
+.notice p, .incidents p { margin-top:.25rem; color:var(--muted); }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+.panel-title { padding:1rem clamp(1rem,4vw,1.5rem); border-bottom:1px solid var(--line); }
+ul { list-style:none; margin:0; padding:0; }
+li { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1rem; padding:1rem clamp(1rem,4vw,1.5rem); }
+li + li { border-top:1px solid var(--line); }
+li p { margin-top:.25rem; color:var(--muted); font-size:.9375rem; }
+.badge { display:inline-flex; align-items:center; gap:.5rem; padding:.25rem .75rem; background:var(--subtle); border:1px solid var(--line); color:var(--muted); border-radius:999px; font-size:.875rem; font-weight:650; }
+.badge::before { content:""; width:.5rem; height:.5rem; border:1.5px solid currentColor; border-radius:50%; }
+.incidents { margin-top:1rem; }
+.incidents p { margin:0; padding:1rem clamp(1rem,4vw,1.5rem); }
+.footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1rem; padding-block:1.5rem 2rem; color:var(--muted); font-size:.875rem; align-items:center; }
+.footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--action); text-underline-offset:.2em; }
+a:focus-visible { outline:3px solid var(--focus); outline-offset:4px; }
+.masthead a:focus-visible { outline-color:#a3cfff; }
