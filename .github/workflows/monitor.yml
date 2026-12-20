@@ -1,0 +1,52 @@
+name: Production checks
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Send a labeled TEST alert to Telegram"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - id: run
+        name: Probe public endpoints
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VERIFY_FIXTURE_SLUG: ${{ vars.VERIFY_FIXTURE_SLUG }}
+          TESLA_STATUS_URL: ${{ vars.TESLA_STATUS_URL }}
+          MONITOR_TEST_ALERT: ${{ inputs.test_alert || 'false' }}
+        run: node monitor/check.mjs
+      - name: Publish status.json
+        if: steps.run.outputs.commit == 'true'
+        run: |
+          git config user.name "evstamp-status-monitor"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          git diff --cached --quiet || git commit -m "Update status ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push
+      - name: Rebuild GitHub Pages
+        # Pushes made with GITHUB_TOKEN do not trigger a Pages build, so request one explicitly.
+        if: steps.run.outputs.commit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent

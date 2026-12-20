@@ -22,20 +22,20 @@
     <section class="intro" aria-labelledby="title">
       <p class="eyebrow">EVStamp service availability</p>
       <h1 id="title">Service status</h1>
-      <div class="notice">
+      <div class="notice" id="notice">
         <img src="./data-unavailable.svg" width="24" height="24" alt="">
         <div>
-          <h2>Live monitoring isn’t connected yet</h2>
-          <p>Current availability is unknown. This does not indicate an outage.</p>
+          <h2 id="notice-title">Live monitoring isn’t connected yet</h2>
+          <p id="notice-text">Current availability is unknown. This does not indicate an outage.</p>
         </div>
       </div>
     </section>
     <section class="panel" aria-labelledby="services">
       <div class="panel-title"><h2 id="services">Services</h2></div>
       <ul>
-        <li><div><strong>Public certificate verification</strong><p>Open and verify shared EVStamp certificates.</p></div><span class="badge">Unknown</span></li>
-        <li><div><strong>EVStamp API</strong><p>Core services for the EVStamp app and integrations.</p></div><span class="badge">Unknown</span></li>
-        <li><div><strong>Tesla Fleet API</strong><p>External dependency for connected Tesla vehicle data.</p></div><span class="badge">Unknown</span></li>
+        <li data-id="verification"><div><strong>Public certificate verification</strong><p>Open and verify shared EVStamp certificates.</p></div><span class="badge">Unknown</span></li>
+        <li data-id="api"><div><strong>EVStamp API</strong><p>Core services for the EVStamp app and integrations.</p></div><span class="badge">Unknown</span></li>
+        <li data-id="tesla"><div><strong>Tesla Fleet API</strong><p>External dependency for connected Tesla vehicle data.</p></div><span class="badge">Unknown</span></li>
       </ul>
     </section>
     <section class="panel incidents" aria-labelledby="incidents">
@@ -44,5 +44,6 @@
     </section>
   </main>
   <footer class="wrap footer"><span>EVStamp Status</span><a href="https://evstamp.com/">Visit EVStamp</a></footer>
+  <script src="./status.js" defer></script>
 </body>
 </html>
