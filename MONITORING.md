@@ -8,7 +8,7 @@ on a state change or as an hourly heartbeat, and posts state changes to Telegram
 | Component | Check |
 |---|---|
 | Public certificate verification | `https://verify.evstamp.com/` answers 200; plus `GET https://api.evstamp.com/v1/verify/<slug>` when the repository variable `VERIFY_FIXTURE_SLUG` names a public synthetic certificate |
-| EVStamp API | `GET https://api.evstamp.com/health` answers 200 with `{"status":"ok"}` |
+| EVStamp API | `GET https://api.evstamp.com/v1/legal-documents?market=US&locale=en` answers 200 with a `data` list (api.evstamp.com only forwards `/v1/*` to the API, so `/health` is not reachable from outside) |
 | Tesla Fleet API | Not monitored unless the repository variable `TESLA_STATUS_URL` is set to an independent public check |
 
 A failed probe is retried once after 5 seconds. All probes failing is Outage; some failing, or a
