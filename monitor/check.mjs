@@ -88,20 +88,27 @@ async function readPrevious() {
   }
 }
 
+/** Returns true when Telegram accepted the message (or alerts are not configured). Never throws. */
 async function notify(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) {
     console.log("Telegram not configured; skipped alert:", text);
-    return;
+    return true;
   }
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!r.ok) console.log("Telegram alert failed with HTTP", r.status);
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!r.ok) console.log("Telegram alert failed with HTTP", r.status);
+    return r.ok;
+  } catch (e) {
+    console.log("Telegram alert failed:", e?.name ?? "error");
+    return false;
+  }
 }
 
 const LABEL = { operational: "Operational", degraded: "Degraded", outage: "Outage", unknown: "Unknown" };
@@ -116,28 +123,42 @@ const changes = evaluated.filter((c) => {
   return before !== c.state;
 });
 
-const status = { checkedAt: now, components: evaluated };
-await writeFile(STATUS_FILE, JSON.stringify(status, null, 2) + "\n");
+// Alerts that Telegram did not accept earlier are kept in status.json and retried each run.
+const pending = Array.isArray(previous?.pendingAlerts) ? [...previous.pendingAlerts] : [];
 
-// Tell the workflow whether to commit: on a change, or as an hourly heartbeat.
-const lastCheck = previous?.checkedAt ? Date.parse(previous.checkedAt) : 0;
-const heartbeatDue = Date.now() - lastCheck > 55 * 60 * 1000;
-const shouldCommit = changes.length > 0 || heartbeatDue;
-if (process.env.GITHUB_OUTPUT) {
-  await writeFile(process.env.GITHUB_OUTPUT, `commit=${shouldCommit}\n`, { flag: "a" });
-}
-
-// Alert only on real transitions after the first run; the first run just sets the baseline.
 const isTest = process.env.MONITOR_TEST_ALERT === "true";
 if (isTest) {
   await notify(`[TEST] EVStamp status monitor test alert at ${now}. No action needed.`);
 } else if (previous && changes.length > 0) {
+  // The first run only sets the baseline; later runs alert on real transitions.
   const lines = changes.map((c) => {
     const before = previous.components?.find((p) => p.id === c.id)?.state ?? "unknown";
     return `${c.name}: ${LABEL[before]} -> ${LABEL[c.state]}`;
   });
-  const worst = changes.some((c) => c.state === "outage") ? "OUTAGE" : changes.every((c) => c.state === "operational") ? "RECOVERED" : "CHANGE";
-  await notify(`EVStamp status ${worst} (${now})\n${lines.join("\n")}\nhttps://status.evstamp.com`);
+  const worst = changes.some((c) => c.state === "outage")
+    ? "OUTAGE"
+    : changes.every((c) => c.state === "operational")
+      ? "RECOVERED"
+      : "CHANGE";
+  pending.push(`EVStamp status ${worst} (${now})\n${lines.join("\n")}\nhttps://status.evstamp.com`);
+}
+
+const stillPending = [];
+for (const text of pending.slice(-20)) {
+  if (!(await notify(text))) stillPending.push(text);
+}
+
+const status = { checkedAt: now, components: evaluated };
+if (stillPending.length > 0) status.pendingAlerts = stillPending;
+await writeFile(STATUS_FILE, JSON.stringify(status, null, 2) + "\n");
+
+// Tell the workflow whether to commit: on a change, a pending-alert change, or as an hourly heartbeat.
+const lastCheck = previous?.checkedAt ? Date.parse(previous.checkedAt) : 0;
+const heartbeatDue = Date.now() - lastCheck > 55 * 60 * 1000;
+const pendingChanged = (previous?.pendingAlerts?.length ?? 0) !== stillPending.length;
+const shouldCommit = changes.length > 0 || pendingChanged || heartbeatDue;
+if (process.env.GITHUB_OUTPUT) {
+  await writeFile(process.env.GITHUB_OUTPUT, `commit=${shouldCommit}\n`, { flag: "a" });
 }
 
 console.log(JSON.stringify(status));

@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: monitor
@@ -43,3 +44,9 @@ jobs:
           git add status.json
           git diff --cached --quiet || git commit -m "Update status ($(date -u +%Y-%m-%dT%H:%MZ))"
           git push
+      - name: Rebuild GitHub Pages
+        # Pushes made with GITHUB_TOKEN do not trigger a Pages build, so request one explicitly.
+        if: steps.run.outputs.commit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent
