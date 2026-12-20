@@ -73,6 +73,10 @@ async function probeWithRetry(p) {
 async function evaluate(c) {
   if (c.probes.length === 0) return { state: "unknown", note: "Not monitored" };
   const results = await Promise.all(c.probes.map(probeWithRetry));
+  results.forEach((r, i) => {
+    const u = new URL(c.probes[i].url);
+    console.log(`${c.id} ${u.host}${u.pathname} -> ${r.code ?? r.error} in ${r.ms} ms${r.ok ? "" : " (failed)"}`);
+  });
   const failed = results.filter((r) => !r.ok).length;
   const slow = results.some((r) => r.ok && r.ms > 5_000);
   if (failed === results.length) return { state: "outage" };
