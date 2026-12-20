@@ -28,8 +28,11 @@ const components = [
     name: "EVStamp API",
     probes: [
       {
-        url: "https://api.evstamp.com/health",
-        expect: (r, body) => r.status === 200 && body?.status === "ok",
+        // api.evstamp.com passes only /v1/* to the API (Firebase Hosting rewrite until the edge
+        // load balancer is on), so /health answers 404 from Hosting. This public read also
+        // exercises the database.
+        url: "https://api.evstamp.com/v1/legal-documents?market=US&locale=en",
+        expect: (r, body) => r.status === 200 && Array.isArray(body?.data),
         json: true,
       },
     ],
