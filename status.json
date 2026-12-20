@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-20T09:34:29.327Z",
+  "components": [
+    {
+      "id": "verification",
+      "name": "Public certificate verification",
+      "state": "operational"
+    },
+    {
+      "id": "api",
+      "name": "EVStamp API",
+      "state": "outage"
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla Fleet API",
+      "state": "unknown",
+      "note": "Not monitored"
+    }
+  ]
+}
