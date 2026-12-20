@@ -49,3 +49,13 @@ li p { margin-top:.25rem; color:var(--muted); font-size:.9375rem; }
 .footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--action); text-underline-offset:.2em; }
 a:focus-visible { outline:3px solid var(--focus); outline-offset:4px; }
 .masthead a:focus-visible { outline-color:#a3cfff; }
+.badge[data-state="operational"] { color:#19583f; border-color:#9cc7a8; background:#e3f1e6; }
+.badge[data-state="degraded"] { color:#7a4b00; border-color:#e0c27a; background:#fbf1d8; }
+.badge[data-state="outage"] { color:#8a1c1c; border-color:#e3a3a3; background:#fbe5e5; }
+.badge[data-state="operational"]::before, .badge[data-state="degraded"]::before, .badge[data-state="outage"]::before { background:currentColor; }
+@media (prefers-color-scheme: dark) {
+  .badge[data-state="operational"] { color:#bce2c3; border-color:#3f6b52; background:#1f3a2d; }
+  .badge[data-state="degraded"] { color:#f2d38c; border-color:#6b5a2c; background:#3a321c; }
+  .badge[data-state="outage"] { color:#f3b1b1; border-color:#7a3b3b; background:#3d2222; }
+}
+.notice[data-live="true"] img { display:none; }
